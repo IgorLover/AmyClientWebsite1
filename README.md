@@ -1,5 +1,5 @@
 # AmyClient Hub 2.0 — Vercel + Neon
-Polski panel WWW, API, Amy Store i wirtualna waluta AmyCoins. Aktualizacja projektu.
+Polski panel WWW, API, AmyStore i wirtualne AmyCoins. Instrukcja aktualizacji produkcji jest w DEPLOY.md.
 
 ## Wdrożenie
 1. Utwórz darmowy projekt Neon (https://console.neon.tech). W SQL Editor uruchom zawartość `schema.sql`, następnie `migration-v2.sql`. Skopiuj connection string do prywatnej zmiennej DATABASE_URL, nie do repozytorium.
@@ -69,5 +69,5 @@ Dodaj panel znajomych z odświeżaniem po operacji i na otwarcie ekranu. Zaprosz
 - POST /api/equip nadal działa dla darmowych kosmetyków i zakupionych przedmiotów; płatny kosmetyk bez uprawnienia zwraca 403.
 
 ### Płatności i ograniczenia
-AmyCoins są wyłącznie wirtualnymi punktami, przyznawanymi przez właściciela lub jednorazowe kody. Brak sprzedaży za pieniądze, wypłat, płatności kartą i losowych skrzynek. Vercel Hobby jest niekomercyjny; sprzedaż wymaga osobnego zgodnego hostingu, odpowiednich kont i udziału dorosłego opiekuna oraz prowizji. Nie dodano integracji Stripe ani PayPal.
+AmyCoins są wyłącznie wirtualnymi punktami. Źródła to codzienne nagrody, przyznanie przez właściciela i jednorazowe kody. Brak sprzedaży za pieniądze, wypłat, płatności kartą i losowych skrzynek. Vercel Hobby jest niekomercyjny; sprzedaż wymaga osobnego zgodnego hostingu, odpowiednich kont i udziału dorosłego opiekuna oraz prowizji. Nie dodano integracji Stripe ani PayPal.
 Nie testowano prawdziwego wdrożenia ani migracji na Neon, renderera w grze, realnego logowania lub obciążenia. Kontrola składni i testy routingu z atrapą bazy nie zastępują testów integracyjnych. Przed udostępnieniem publicznym potrzebne są limity zapytań, walidacja całego PNG, moderacja, polityka prywatności, usuwanie kont i testy bezpieczeństwa.

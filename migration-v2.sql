@@ -47,4 +47,39 @@ BEGIN
  IF g.cosmetic_id IS NOT NULL THEN INSERT INTO inventory VALUES(p_user,g.cosmetic_id,p_now) ON CONFLICT DO NOTHING; END IF;
  RETURN 'ok';
 END $$;
+
+
+CREATE TABLE IF NOT EXISTS client_presence (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    share_online BOOLEAN NOT NULL DEFAULT FALSE,
+    show_badge BOOLEAN NOT NULL DEFAULT TRUE,
+    last_seen BIGINT NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS world_invites (
+    sender TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    recipient TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    address TEXT NOT NULL,
+    expires BIGINT NOT NULL,
+    PRIMARY KEY(sender, recipient),
+    CHECK(sender <> recipient)
+);
+CREATE INDEX IF NOT EXISTS world_invites_recipient ON world_invites(recipient, expires);
+
+CREATE TABLE IF NOT EXISTS daily_rewards(
+ user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ day BIGINT NOT NULL
+);
+CREATE OR REPLACE FUNCTION amy_claim_daily(p_user TEXT,p_now BIGINT) RETURNS TEXT LANGUAGE plpgsql AS $$
+DECLARE bal BIGINT;
+BEGIN
+ INSERT INTO wallets(user_id) VALUES(p_user) ON CONFLICT DO NOTHING;
+ SELECT balance INTO bal FROM wallets WHERE user_id=p_user FOR UPDATE;
+ IF bal+300>1000000000 THEN RETURN 'limit'; END IF;
+ INSERT INTO daily_rewards VALUES(p_user,p_now/86400) ON CONFLICT(user_id)
+  DO UPDATE SET day=excluded.day WHERE daily_rewards.day<excluded.day;
+ IF NOT FOUND THEN RETURN 'already'; END IF;
+ UPDATE wallets SET balance=balance+300 WHERE user_id=p_user;
+ INSERT INTO coin_history(user_id,delta,reason,created) VALUES(p_user,300,'daily',p_now);
+ RETURN 'ok';
+END $$;
 COMMIT;
